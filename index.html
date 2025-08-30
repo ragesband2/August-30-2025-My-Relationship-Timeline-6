@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Timeline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background-color: #2d2d2d;
+            color: #ff6b6b;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #2a2a2a;
+            transform: scale(1.02);
+            transition: all 0.3s ease;
+        }
+
+        .relationship-number {
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .details-btn {
+            background-color: transparent;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .details-btn:hover {
+            background-color: rgba(255, 107, 107, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 800px;
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            color: #ff6b6b;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            color: #ff4757;
+            transform: rotate(90deg);
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            filter: grayscale(50%);
+            transition: all 2s ease-in-out;
+        }
+
+        .modal-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #cccccc;
+            margin-bottom: 20px;
+        }
+
+        .voice-button {
+            background-color: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .voice-button:hover {
+            background-color: #45b7aa;
+            transform: scale(1.05);
+        }
+
+        .stats-section {
+            background-color: #2d2d2d;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #1e1e1e;
+            border-radius: 5px;
+        }
+
+        .stat-value {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Animation for text and image effects */
+        @keyframes hueShift {
+            0% { filter: hue-rotate(0deg) saturate(1); }
+            50% { filter: hue-rotate(180deg) saturate(1.5); }
+            100% { filter: hue-rotate(360deg) saturate(1); }
+        }
+
+        .animate-hue {
+            animation: hueShift 2s infinite;
+        }
+
+        @keyframes glowEffect {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 107, 107, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 107, 107, 0.8), 0 0 30px rgba(78, 205, 196, 0.5); }
+        }
+
+        .glow-effect {
+            animation: glowEffect 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Relationship Timeline</h1>
+        
+        <div class="table-container">
+            <table id="relationshipsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ex Number</th>
+                        <th>Period</th>
+                        <th>Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Table rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="stats-section">
+            <h2 style="color: #ff6b6b; margin-bottom: 20px;">Relationship Statistics</h2>
+            <div class="stat-item">
+                <span>Total Ex Relationships:</span>
+                <span class="stat-value">10</span>
+            </div>
+            <div class="stat-item">
+                <span>Average Duration per Relationship:</span>
+                <span class="stat-value">~1.2 years</span>
+            </div>
+            <div class="stat-item">
+                <span>Predicted Future Partners by Age 30:</span>
+                <span class="stat-value">100+</span>
+            </div>
+            <div class="stat-item">
+                <span>Current Emotional Status:</span>
+                <span class="stat-value">Processing Past Relationships</span>
+            </div>
+        </div>
+
+        <footer>
+            "Every relationship teaches us something new about love and ourselves."
+        </footer>
+    </div>
+
+    <!-- Modal Structure -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <p id="modalText" class="modal-text"></p>
+            <button class="voice-button" onclick="speakText()">Listen to Story</button>
+        </div>
+    </div>
+
+    <script>
+        // Relationship data
+        const relationships = [
+            {
+                number: 1,
+                period: "Grade 9",
+                details: "Senior High Grade 12 relationship. She said she needed self-love first, considered immature even though I felt used. Only reached crush level, not full love.",
+                image: "https://picsum.photos/seed/ex1/600/400.jpg"
+            },
+            {
+                number: 2,
+                period: "College LPU",
+                details: "She claimed self-love was her priority, but I felt used. Not ready for commitment, only reached puppy love stage. Third party involvement made it complicated.",
+                image: "https://picsum.photos/seed/ex2/600/400.jpg"
+            },
+            {
+                number: 3,
+                period: "College",
+                details: "Couldn't move on from previous ex after 9 years. Pursued someone in laundry shop near PLM studying nursing. Felt it was dangerous at 50/50 chance, didn't truly love her.",
+                image: "https://picsum.photos/seed/ex3/600/400.jpg"
+            },
+            {
+                number: 4,
+                period: "3rd Year College",
+                details: "Given whiskey by Alfonso, confessed love but still couldn't move on from previous ex. Door shut immediately when third party was involved. Realized the pattern of one-sided relationships.",
+                image: "https://picsum.photos/seed/ex4/600/400.jpg"
+            },
+            {
+                number: 5,
+                period: "Intramuros",
+                details: "Confessed love to someone who had a boyfriend, they broke up with him for me. Struggled with confusion about loving the third party or my ex. Realized I needed to move on and find someone new.",
+                image: "https://picsum.photos/seed/ex5/600/400.jpg"
+            },
+            {
+                number: 6,
+                period: "Laundromat",
+                details: "Confessed love to someone studying nursing at PLM. Felt it was too risky (50/50 chance). Still couldn't move on from ex from 9 years ago. Realized patterns in relationships.",
+                image: "https://picsum.photos/seed/ex6/600/400.jpg"
+            },
+            {
+                number: 7,
+                period: "With Alfonsos Whiskey",
+                details: "Given whiskey by Alfonso, confessed love but still attached to ex from 9 years. Door closed immediately when third party was involved. Learned about patterns in relationships.",
+                image: "https://picsum.photos/seed/ex7/600/400.jpg"
+            },
+            {
+                number: 8,
+                period: "3rd Year College",
+                details: "Bullied on Freedom Wall because she already had a boyfriend. Realized there's no forever with some people. Decided better options existed and eventually moved on quickly.",
+                image: "https://picsum.photos/seed/ex8/600/400.jpg"
+            },
+            {
+                number: 9,
+                period: "4th Year 2nd Sem Party",
+                details: "Met Z-Axis at a party, discovered bigamy situation. After 9 years of heartbreak, decided to process emotions rationally rather than letting heart dictate actions.",
+                image: "https://picsum.photos/seed/ex9/600/400.jpg"
+            },
+            {
+                number: 10,
+                period: "Recent",
+                details: "Discussed past relationships with first ex. Despite struggles with monogamy, embraced polygamy approach. Friendzoned by someone at UE, gave up on that connection.",
+                image: "https://picsum.photos/seed/ex10/600/400.jpg"
+            }
+        ];
+
+        // Populate table
+        function populateTable() {
+            const tbody = document.querySelector('#relationshipsTable tbody');
+            relationships.forEach(rel => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${rel.number}</td>
+                    <td class="relationship-number">Ex ${rel.number}</td>
+                    <td>${rel.period}</td>
+                    <td>${rel.details.substring(0, 50)}...</td>
+                    <td><button class="details-btn" onclick="showDetails(${rel.number - 1})">View Details</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show modal with details
+        function showDetails(index) {
+            const rel = relationships[index];
+            document.getElementById('modalImage').src = rel.image;
+            document.getElementById('modalText').textContent = rel.details;
+            
+            // Add animation classes
+            const modalContent = document.querySelector('.modal-content');
+            modalContent.classList.add('glow-effect');
+            setTimeout(() => {
+                modalContent.classList.remove('glow-effect');
+            }, 2000);
+
+            document.getElementById('detailModal').style.display = 'block';
+            
+            // Start hue shift animation
+            const modalImage = document.getElementById('modalImage');
+            modalImage.classList.add('animate-hue');
+        }
+
+        // Close modal
+        document.querySelector('.close').addEventListener('click', () => {
+            document.getElementById('detailModal').style.display = 'none';
+            document.getElementById('modalImage').classList.remove('animate-hue');
+        });
+
+        // Speak text using Web Speech API
+        function speakText() {
+            const text = document.getElementById('modalText').textContent;
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Sorry, your browser does not support text-to-speech.');
+            }
+        }
+
+        // Initialize table on page load
+        document.addEventListener('DOMContentLoaded', populateTable);
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+                document.getElementById('modalImage').classList.remove('animate-hue');
+            }
+        };
+    </script>
+</body>
+</html>
